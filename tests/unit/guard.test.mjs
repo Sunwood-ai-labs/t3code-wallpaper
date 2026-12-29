@@ -6,8 +6,8 @@ import path from "node:path";
 import test from "node:test";
 import { loadConfig } from "../../lib/config.mjs";
 import { runPatch } from "../../lib/patch-core.mjs";
-import { inspectWrites, nativeIO } from "../../lib/safety.mjs";
-import { makeRoot, runDir, targets, tree, writeConfig } from "../helpers.mjs";
+import { inspectWrites, nativeIO, posixAttributes } from "../../lib/safety.mjs";
+import { makeRoot, runDir, targets, tree, writeConfig, testBasePath } from "../helpers.mjs";
 
 const REPARSE_POINT = 0x400;
 const fold = (file) => path.resolve(file).toLowerCase();
@@ -123,7 +123,6 @@ const fakeStat = (kind, nlink = 1n) => ({ isFile: () => kind === "file", isDirec
 function fakeWorld({ existing = [], reparse = [], hardlink = [], redirect = [], unreadable = [], attributesFail = false, noAttributes = [] } = {}) {
   const exists = (file) => hit(existing, file);
   return {
-    root: "R:\\app",
     io: {
       lstat: (file) => {
         if (exists(file)) return fakeStat(/\.(js|mp4)$/.test(file) ? "file" : "dir", hit(hardlink, file) ? 2n : 1n);
@@ -139,26 +138,27 @@ function fakeWorld({ existing = [], reparse = [], hardlink = [], redirect = [], 
 }
 
 test("inspectWrites applies each rule on its own (pure metadata, no file system)", () => {
-  const R = "R:\\app";
-  const script = `${R}\\apps\\m3-wallpaper.js`;
+  const drive = path.parse(path.resolve(".")).root;
+  const R = path.join(drive, "app");
+  const script = path.join(R, "apps", "m3-wallpaper.js");
   const temp = `${script}.t3wp-tmp`;
-  const world = (options = {}) => fakeWorld({ existing: ["R:\\", R, `${R}\\apps`, script], ...options });
+  const world = (options = {}) => fakeWorld({ existing: [drive, R, path.join(R, "apps"), script], ...options });
   const run = (options, writes) => inspectWrites({ root: R, writes, io: world(options).io });
   const reasons = (options, writes) => run(options, writes).map((item) => item.reason).join(" | ");
   const standard = [{ path: temp, kind: "file", action: "create" }, { path: script, kind: "file", action: "replace" }];
   assert.deepEqual(run({}, standard), []);
-  assert.match(reasons({ reparse: ["R:\\"] }, standard), /reparse point/);
-  assert.match(reasons({ reparse: [`${R}\\apps`] }, standard), /reparse point/);
+  assert.match(reasons({ reparse: [drive] }, standard), /reparse point/);
+  assert.match(reasons({ reparse: [path.join(R, "apps")] }, standard), /reparse point/);
   assert.match(reasons({ hardlink: [script] }, standard), /hard links/);
   assert.match(reasons({ redirect: [script] }, standard), /another location/);
   assert.match(reasons({ noAttributes: [script] }, standard), /no file attributes returned/);
   assert.match(reasons({ attributesFail: true }, standard), /attribute query failed/);
-  assert.match(reasons({ existing: ["R:\\", R, `${R}\\apps`, script, temp] }, standard), /already exists/);
-  assert.match(reasons({}, [{ path: "R:\\outside.js", kind: "file", action: "create" }]), /outside the app root/);
+  assert.match(reasons({ existing: [drive, R, path.join(R, "apps"), script, temp] }, standard), /already exists/);
+  assert.match(reasons({}, [{ path: path.join(drive, "outside.js"), kind: "file", action: "create" }]), /outside the app root/);
   assert.match(reasons({}, [{ path: R, kind: "file", action: "replace" }]), /outside the app root/);
-  assert.match(reasons({}, [{ path: `${R}\\missing\\clip.mp4`, kind: "file", action: "create" }]), /parent folder that does not exist/);
-  assert.match(reasons({}, [{ path: `${R}\\apps\\gone.mp4`, kind: "file", action: "remove" }]), /does not exist/);
-  assert.match(reasons({}, [{ path: `${R}\\apps`, kind: "file", action: "replace" }]), /is not a regular file/);
+  assert.match(reasons({}, [{ path: path.join(R, "missing", "clip.mp4"), kind: "file", action: "create" }]), /parent folder that does not exist/);
+  assert.match(reasons({}, [{ path: path.join(R, "apps", "gone.mp4"), kind: "file", action: "remove" }]), /does not exist/);
+  assert.match(reasons({}, [{ path: path.join(R, "apps"), kind: "file", action: "replace" }]), /is not a regular file/);
 });
 
 test("a real run on this disk inspects its paths with real metadata", () => {
@@ -199,4 +199,25 @@ test("Windows checks planned paths before writing any folder", { skip: process.p
     }
     assert.deepEqual(tree(root), before);
   }
+});
+
+test("POSIX attributes distinguish absent names from links and inspection failures", () => {
+  const missing = path.join(runDir, "absent.t3wp-tmp");
+  const attrs = posixAttributes([runDir, missing]);
+  assert.equal(attrs.get(runDir), 0);
+  assert.equal(attrs.get(missing), null);
+  assert.equal(posixAttributes(["link"], () => ({ isSymbolicLink: () => true })).get("link"), REPARSE_POINT);
+  for (const code of ["EACCES", "ENOTDIR", "EIO"]) {
+    assert.throws(() => posixAttributes(["item"], () => { throw Object.assign(new Error(code), { code }); }), { code });
+  }
+});
+
+test("only the default test temp expands a runner 8.3 alias", () => {
+  const short = path.join("Users", "RUNNER~1", "Temp");
+  const full = path.join("Users", "runneradmin", "Temp");
+  assert.equal(testBasePath(undefined, short, (value) => {
+    assert.equal(value, short);
+    return full;
+  }), path.join(full, "t3code-wallpaper-tests"));
+  assert.equal(testBasePath(short, short, assert.fail), short);
 });

@@ -12,7 +12,11 @@ export const site = path.join(repo, "tests", "fixtures", "site");
 export const samples = path.join(repo, "samples");
 export const targets = ["apps/web/public", "apps/web/dist", "apps/server/dist/client"];
 export const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+/, "").replace("T", "-");
-const testBase = process.env.T3WP_TEST_TMP ?? path.join(os.tmpdir(), "t3code-wallpaper-tests");
+export function testBasePath(override, temp, realpath = fs.realpathSync.native) {
+  return override ?? path.join(realpath(temp), "t3code-wallpaper-tests");
+}
+
+const testBase = testBasePath(process.env.T3WP_TEST_TMP, os.tmpdir());
 fs.mkdirSync(testBase, { recursive: true });
 export const runDir = fs.mkdtempSync(path.join(testBase, "w"));
 export const sha256 = (data) => crypto.createHash("sha256").update(data).digest("hex");
