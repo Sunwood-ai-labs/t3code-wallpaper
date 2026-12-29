@@ -1,0 +1,4 @@
+{
+  "images": ["/wallpapers/fixture-a.png", "/wallpapers/fixture-b.png"],
+  "intervalSeconds": 3600
+}

@@ -1,0 +1,12 @@
+:root {
+  --m3-wp-veil: 66%;
+  --m3-wp-sidebar-veil: 46%;
+  --m3-wp-sidebar-blur: 18px;
+  --m3-wp-transition: 1200ms;
+}
+.m3-wp-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-position: center center; background-size: cover; background-repeat: no-repeat; opacity: 0; transition: opacity var(--m3-wp-transition) ease-in-out; }
+.m3-wp-layer.is-active { opacity: 1; }
+html, body { background-color: transparent !important; background-image: none !important; }
+main.relative { background-image: none !important; background-color: color-mix(in oklab, var(--app-theme-canvas, var(--background)) var(--m3-wp-veil), transparent) !important; }
+main.relative .bg-background { background-color: transparent !important; }
+[data-slot="sidebar-inner"] { background-image: none !important; background-color: color-mix(in oklab, var(--app-theme-canvas, var(--background)) var(--m3-wp-sidebar-veil), transparent) !important; -webkit-backdrop-filter: blur(var(--m3-wp-sidebar-blur)) saturate(1.2); backdrop-filter: blur(var(--m3-wp-sidebar-blur)) saturate(1.2); }

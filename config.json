@@ -4,5 +4,12 @@
   "sidebar": true,
   "port": 9333,
   "sidebarVeil": 55,
-  "sidebarBlur": 18
+  "sidebarBlur": 18,
+  "video": "",
+  "mobileVideo": "",
+  "mobileList": true,
+  "mobileListVeil": 55,
+  "mobileListBlur": 4,
+  "mobileListBackdrop": 8,
+  "mobileListHideBehind": true
 }

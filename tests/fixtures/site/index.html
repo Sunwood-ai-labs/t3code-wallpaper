@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout demo</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/m3-wallpaper.css">
+<script src="/app.js" defer></script>
+<script src="/m3-wallpaper.js" defer></script>
+</head>
+<body>
+<div data-slot="sidebar-wrapper" class="shell">
+  <aside data-slot="sidebar-inner" class="sidebar">
+    <div class="sidebar-head">
+      <span class="brand">Layout demo</span>
+      <button class="icon-button" data-theme-toggle aria-label="Switch theme">&#9789;</button>
+    </div>
+    <div class="search">&#128269;&nbsp;Search</div>
+    <div class="list" data-thread-list>
+      <section class="group">
+        <h2>sample-project <span class="chevron">&#8964;</span></h2>
+        <ul class="threads">
+          <li class="current">Draft the release notes</li>
+          <li>Summarize review comments</li>
+        </ul>
+      </section>
+      <section class="group">
+        <h2>notes <span class="chevron">&#8964;</span></h2>
+        <ul class="threads">
+          <li>Weekly plan</li>
+          <li>Meeting outline</li>
+          <li>Ideas for the demo</li>
+        </ul>
+      </section>
+      <section class="group">
+        <h2>lab <span class="chevron">&#8964;</span></h2>
+        <ul class="threads">
+          <li>Try a smaller clip</li>
+        </ul>
+      </section>
+    </div>
+  </aside>
+  <main class="relative">
+    <div class="bg-background">
+      <div class="titlebar">
+        <button class="icon-button" data-slot="sidebar-trigger" aria-label="Open thread list">&#9776;</button>
+        <span class="crumb">sample-project <span class="sep">/</span> <strong>New thread</strong></span>
+        <span class="spacer"></span>
+        <button class="icon-button" data-theme-toggle aria-label="Switch theme">&#9789;</button>
+      </div>
+      <div class="hero">
+        <h1>What should we build in sample-project?</h1>
+        <p>or start without a project</p>
+        <div class="composer">
+          <div class="placeholder">Ask anything. <span class="hint">@files, $skills, / commands</span></div>
+          <div class="composer-bar"><span class="attach">&#128206;</span><span class="spacer"></span><span class="mode">Full access</span><span class="send">&#8593;</span></div>
+        </div>
+      </div>
+      <div class="conversation">
+        <p class="user">Can the wallpaper be a video on the phone too?</p>
+        <p class="assistant">Yes. Add a lighter clip as <code>mobileVideo</code>; phones pick it automatically.</p>
+        <p class="assistant">If the browser refuses to play it, the still image stays until the first tap.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<div data-slot="sheet-backdrop" class="sheet-backdrop"></div>
+<div data-slot="sheet-viewport" class="sheet-viewport">
+  <div class="sheet-popup" data-slot="sidebar" data-sidebar="sidebar" data-mobile="true">
+    <div class="sidebar-head">
+      <span class="brand">Thread list</span>
+      <button class="icon-button" data-sheet-close aria-label="Close thread list">&#10005;</button>
+    </div>
+    <div class="search">&#128269;&nbsp;Search</div>
+    <div class="list" data-thread-list></div>
+  </div>
+</div>
+</body>
+</html>
