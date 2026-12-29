@@ -179,3 +179,24 @@ test("a real run on this disk inspects its paths with real metadata", () => {
   assert.deepEqual(kinds(restored), ["create file", "remove file", "replace file", "rmdir dir"]);
   assert.ok(!fs.existsSync(path.join(root, targets[0], "media")));
 });
+
+test("Windows checks planned paths before writing any folder", { skip: process.platform !== "win32" }, () => {
+  for (const length of [259, 260, 269]) {
+    const root = makeRoot("w" + length, { stock: true });
+    const before = tree(root);
+    const suffix = "t3wp-video-mobile.mp4.t3wp-tmp";
+    const padding = length - path.join(root, targets[2], "x", suffix).length + 1;
+    const mediaUrl = "/" + "a".repeat(padding);
+    const cfg = loadConfig(writeConfig({ video: true, list: true, extra: { patch: { mediaUrl } } }));
+    const result = runPatch({ root, mode: "apply", cfg });
+    if (length === 259) {
+      assert.equal(result.problem, null);
+      assert.equal(runPatch({ root, mode: "restore", cfg }).problem, null);
+    } else {
+      assert.ok(result.refusals.some(item => item.path.length === length && item.path.endsWith(suffix)));
+      assert.ok(result.rows.every(row => row.state === "not written"));
+      for (const target of targets) assert.ok(!fs.existsSync(path.join(root, target, mediaUrl)));
+    }
+    assert.deepEqual(tree(root), before);
+  }
+});

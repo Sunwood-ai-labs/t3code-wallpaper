@@ -78,6 +78,8 @@ The dry run lists every file and folder that would change and writes nothing.
 
 A folder that still carries another video wallpaper patch (for example `m3-wallpaper-video.css`) is refused. Restore that patch with its own tool first.
 
+**Windows path limit.** Choose a short app root. Before applying, run the dry run above. If any new file or folder path reaches 260 UTF-16 code units, including a temporary name ending in `.t3wp-tmp`, the patch stops before writing to any target. Windows PowerShell may be unable to inspect these files during restore.
+
 ## ⚙️ Settings (`config.json`)
 
 | Key | Meaning |
