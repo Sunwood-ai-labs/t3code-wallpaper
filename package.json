@@ -1,0 +1,18 @@
+{
+  "name": "t3code-wallpaper",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Put your own image or video behind T3 Code, with a frosted-glass sidebar.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node --check inject.mjs && node --check patch.mjs && node --check lib/runtime.js",
+    "test": "node --test --test-concurrency=1 \"tests/unit/*.test.mjs\" \"tests/e2e/*.test.mjs\"",
+    "test:unit": "node --test --test-concurrency=1 \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
+    "test:readme": "python scripts/lint_readme_polish.py --repo ."
+  }
+}

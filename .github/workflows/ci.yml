@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Syntax check
+        run: npm run check
+      - name: Unit tests (config, payload, patch matrix, path guard, page attach)
+        run: npm run test:unit
+      - name: Browser tests (skipped when no Chromium-based browser is installed)
+        run: npm run test:e2e
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: README layout lint
+        run: npm run test:readme
