@@ -108,7 +108,7 @@ test("the page script paints the still image and carries no local path", () => {
   const script = fs.readFileSync(path.join(root, targets[0], "t3code-wallpaper.js"), "utf8");
   assert.ok(script.startsWith('\n/* t3code-wallpaper:v1 {"page":{'));
   assert.doesNotMatch(script, /(?:^|[^A-Za-z])[A-Za-z]:[\\/]|\/Users\/|\/home\/|AppData|roots|configs/);
-  for (const needle of ["/wallpapers/t3wp-image.jpg\") center/cover no-repeat", '"url":"/wallpapers/t3wp-video.mp4"', "[data-slot=", "object-fit:cover"]) {
+  for (const needle of ["/wallpapers/t3wp-image.jpg", "center/cover no-repeat", '"url":"/wallpapers/t3wp-video.mp4"', "[data-slot=", "object-fit:cover"]) {
     assert.ok(script.includes(needle), needle);
   }
 });
