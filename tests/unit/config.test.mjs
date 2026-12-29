@@ -24,7 +24,14 @@ test("defaults", () => {
   );
   assert.equal(cfg.video, null);
   assert.deepEqual(cfg.mobileList, { enabled: true, veil: 55, blur: 4, backdrop: 8, hideBehind: true });
-  assert.deepEqual(cfg.patch, { dirs: ["apps/web/public", "apps/web/dist", "apps/server/dist/client"], script: "m3-wallpaper.js", mediaUrl: "/wallpapers" });
+  assert.deepEqual(cfg.patch, {
+    attach: "auto",
+    dirs: ["apps/web/public", "apps/web/dist", "apps/server/dist/client"],
+    script: "m3-wallpaper.js",
+    file: "t3code-wallpaper.js",
+    page: "index.html",
+    mediaUrl: "/wallpapers",
+  });
 });
 
 test("values are clamped to their range", () => {
@@ -62,6 +69,9 @@ test("settings that cannot be read stop with a clear message", () => {
     [{ patch: { script: "../m3-wallpaper.js" } }, /patch\.script/],
     [{ patch: { mediaUrl: "wallpapers" } }, /patch\.mediaUrl/],
     [{ patch: { dirs: [] } }, /patch\.dirs/],
+    [{ patch: { attach: "inline" } }, /patch\.attach/],
+    [{ patch: { file: "m3-wallpaper.js" } }, /patch\.file and patch\.script/],
+    [{ patch: { page: "../index.html" } }, /patch\.page/],
     ["[]", /expected an object/],
   ];
   for (const [value, message] of cases) assert.throws(() => loadConfig(config(value)), message);

@@ -48,6 +48,9 @@ export const FACTS = `(() => {
     listBackground: css(popup).backgroundColor, listBlur: css(popup).backdropFilter,
     backdropBackground: css(backdrop).backgroundColor, backdropBlur: css(backdrop).backdropFilter,
     wrapperOpacity: css(wrapper).opacity,
+    still: getComputedStyle(document.documentElement, "::before").backgroundImage,
+    canvas: css(document.querySelector("main.relative")).backgroundColor,
+    sidebar: css(document.querySelector('[data-slot="sidebar-inner"]')).backdropFilter,
     trigger: (() => { const r = document.querySelector('[data-slot="sidebar-trigger"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })(),
     close: (() => { const r = document.querySelector("[data-sheet-close]").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })(),
   };

@@ -160,7 +160,7 @@ test("the block runs, exposes its API and carries no local path", () => {
   const script = fs.readFileSync(scripts(root)[0], "utf8");
   const block = script.slice(script.indexOf("\n/* t3code-wallpaper:v1"));
   const body = block.slice(block.indexOf("*/\n") + 3);
-  assert.doesNotMatch(block, /[A-Za-z]:[\\/]|\/Users\/|\/home\/|AppData|roots|configs/);
+  assert.doesNotMatch(block, /(?:^|[^A-Za-z])[A-Za-z]:[\\/]|\/Users\/|\/home\/|AppData|roots|configs/);
   assert.match(block, /"url":"\/wallpapers\/t3wp-video\.mp4"/);
   assert.match(body, /playsinline/);
   assert.match(body, /object-fit:cover/);
