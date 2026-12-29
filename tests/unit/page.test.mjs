@@ -90,7 +90,7 @@ test("a page without </head>, a foreign script file and a leftover temp file sto
   }
 });
 
-test("restore removes only the marked line when the page was edited afterwards", () => {
+test("restore removes only the marked line and keeps an edit made elsewhere in the page", () => {
   const root = makeRoot("page-edited", { stock: true });
   const config = pageConfig({ list: true });
   ALL("applied")(cli(root, "apply", config));
@@ -99,14 +99,14 @@ test("restore removes only the marked line when the page was edited afterwards",
   assert.equal(restored.status, 0);
   const after = fs.readFileSync(page(root), "utf8");
   assert.ok(after.includes("<!-- edited by hand -->") && !after.includes(LINE));
-  assert.match(restored.report.results[0].notes.join(" "), /only the marked line was removed/);
+  assert.ok(!fs.existsSync(path.join(root, targets[0], "t3code-wallpaper.js")));
 });
 
 test("the page script paints the still image and carries no local path", () => {
   const root = makeRoot("page-block", { stock: true });
   ALL("applied")(cli(root, "apply", pageConfig({ video: true, list: true })));
   const script = fs.readFileSync(path.join(root, targets[0], "t3code-wallpaper.js"), "utf8");
-  assert.ok(script.startsWith('\n/* t3code-wallpaper:v1 {"page":{'));
+  assert.ok(script.startsWith('\n/* t3code-wallpaper:v1 {"page":"index.html","createdDirs":'));
   assert.doesNotMatch(script, /(?:^|[^A-Za-z])[A-Za-z]:[\\/]|\/Users\/|\/home\/|AppData|roots|configs/);
   for (const needle of ["/wallpapers/t3wp-image.jpg", "center/cover no-repeat", '"url":"/wallpapers/t3wp-video.mp4"', "[data-slot=", "object-fit:cover"]) {
     assert.ok(script.includes(needle), needle);
@@ -137,4 +137,33 @@ test("guard refusals in page attach leave everything untouched (simulated metada
     assert.deepEqual(tree(root), before);
   }
   assert.equal(runPatch({ root, mode: "apply", cfg }).problem, null);
+});
+
+test("restore keeps what other patches added to the page, and an altered marked line is refused", () => {
+  const config = pageConfig({ list: true });
+  const shared = makeRoot("page-other-patch", { stock: true });
+  ALL("applied")(cli(shared, "apply", config));
+  for (const dir of targets) {
+    const file = path.join(shared, dir, "index.html");
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("</head>", '<script src="/other-patch.js"></script>\n</head>'));
+  }
+  const afterOther = tree(shared);
+  ALL("applied")(cli(shared, "check", config));
+  ALL("unchanged")(cli(shared, "apply", config));
+  assert.deepEqual(tree(shared), afterOther, "re-apply leaves the other patch's element alone");
+  const restored = cli(shared, "restore", config);
+  assert.equal(restored.status, 0);
+  for (const dir of targets) {
+    const html = fs.readFileSync(path.join(shared, dir, "index.html"), "utf8");
+    assert.ok(html.includes('<script src="/other-patch.js"></script>'), "the other patch's element survives the restore");
+    assert.ok(!html.includes("t3code-wallpaper"), "only this tool's line is gone");
+  }
+  const altered = makeRoot("page-altered-line", { stock: true });
+  ALL("applied")(cli(altered, "apply", config));
+  const file = page(altered);
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(`${LINE}\n`, `${LINE.replace(" defer></script>", "></script>")}\n`));
+  const before = tree(altered);
+  assert.equal(cli(altered, "apply", config).status, 1, "apply refuses an altered marked line");
+  assert.equal(cli(altered, "restore", config).status, 1, "restore refuses an altered marked line");
+  assert.deepEqual(tree(altered), before);
 });
