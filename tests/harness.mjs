@@ -60,7 +60,7 @@ export async function serve(folder, { range = true } = {}) {
 }
 
 let launched = 0;
-export async function launch({ autoplay = "no-user-gesture-required", width = 1440, height = 900, name = "browser" } = {}) {
+export async function launch({ autoplay = "no-user-gesture-required", width = 1440, height = 900, name = "browser", reducedMotion = false } = {}) {
   const browser = findBrowser();
   if (!browser) throw Object.assign(new Error("no Chromium-based browser found; set T3WP_TEST_BROWSER"), { code: "NO_BROWSER" });
   const profile = path.join(runDir, "profiles", `${name}-${++launched}`);
@@ -80,6 +80,17 @@ export async function launch({ autoplay = "no-user-gesture-required", width = 14
   const [port] = await waitFor(() => (fs.existsSync(portFile) ? fs.readFileSync(portFile, "utf8").trim().split("\n") : null), { timeout: 25000, label: "the browser debug port" });
   const target = await waitFor(async () => (await listPages(Number(port), 1000).catch(() => []))[0], { label: "the browser page" });
   const cdp = await connect(target.webSocketDebuggerUrl);
+  const motion = reducedMotion ? "reduce" : "no-preference";
+  try {
+    await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion }] });
+    if (!(await evaluate(cdp, `matchMedia("(prefers-reduced-motion: ${motion})").matches`))) {
+      throw new Error(`Browser did not apply prefers-reduced-motion: ${motion}`);
+    }
+  } catch (error) {
+    await cdp.send("Browser.close", {}, 3000).catch(() => {});
+    cdp.close();
+    throw error;
+  }
   const page = {
     cdp,
     port: Number(port),

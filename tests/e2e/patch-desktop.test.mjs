@@ -110,3 +110,21 @@ test("a server without byte-range support still plays the clip", async (t) => {
     await server.close();
   }
 });
+
+test("reduced motion keeps the still image without requesting a clip", async (t) => {
+  const site = await patchedSite("e2e-reduced", { video: true, list: true });
+  const browser = await browserOrSkip(t, { reducedMotion: true });
+  if (!browser) return site.server.close();
+  try {
+    await browser.navigate(`${site.server.url}/`);
+    await waitFor(() => browser.evaluate("getComputedStyle(document.getElementById('m3-wp-layer-a')).opacity === '1'"), { label: "the still image" });
+    const state = await browser.state();
+    assert.equal(state.reducedMotion, true);
+    assert.equal(state.status, "reduced-motion");
+    assert.equal((await browser.evaluate(FACTS)).videos, 0);
+    assert.ok(!site.server.requests.some((url) => url.endsWith(".mp4")));
+  } finally {
+    assert.ok(await browser.close(), "the browser exits");
+    await site.server.close();
+  }
+});
