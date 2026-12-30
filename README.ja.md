@@ -17,37 +17,50 @@
 
 <p align="center"><strong>T3 Code の背景に好きな画像や動画を敷き、サイドバーはぼかして透かす。</strong></p>
 
-**使い方は2つ。** デスクトップアプリでは、小さなスクリプトが起動中のアプリに壁紙を差し込み、アプリのファイルには触りません。自分で配信している Web ビルドでは、目印を付けたブロック（またはスクリプトファイル1つ）を追加し、元に戻すときはバイト単位で取り除きます。スマホでは、スレッド一覧の背後の会話を隠して壁紙を見せることができます。
-
-## 🖼️ 動画壁紙とスレッド一覧
-
-PC幅では横長の動画を再生します。スマホ幅では軽い縦長の動画に切り替わります。
-
-![PC幅のライトテーマで、春の庭についての会話の背後に動画壁紙が見える](docs/screenshot-video-desktop-ja.png)
-
-**スマホ幅で一覧を開く前と開いた後**　左上のボタンで一覧を開くと、半透明の一覧の下には壁紙だけが見えます。閉じると同じ会話に戻ります。
-
 <p align="center">
-  <img src="docs/screenshot-phone-chat-ja.png" width="42%" alt="一覧を開く前の会話">
-  <img src="docs/screenshot-phone-list-ja.png" width="42%" alt="一覧を開くと背後の会話が消える">
+  <img src="docs/list-ja.png" width="460" alt="夜空を透かしたプロジェクト別の単行スレッド一覧">
 </p>
 
-T3 Code 0.0.40 の Web フロントエンドを Chromium で表示し、1320×820 と 390×844 で撮影しました。クラウド接続を無効にし、認証状態、サーバー設定、プロジェクト、会話はローカルの架空データで再現しました。スマホ実機での撮影ではありません。
+一覧を開くと会話が隠れ、星空だけが透けて見えます。左上のボタンでもう一度開閉できます。
+
+<p align="center">
+  <img src="docs/threads-ja.gif" width="390" alt="夜空が動く間に一覧を閉じ、会話から再び一覧へ戻る4秒間">
+</p>
+
+PCでは横長の動画に切り替わり、月と本が会話の横に広がります。
+
+<p align="center">
+  <img src="docs/library-ja.png" width="1320" alt="PCで会話と一覧の背景に広がる月夜の図書館">
+</p>
+
+実際のWeb画面を隔離したChromiumで撮影しました。会話・案件・環境は架空です。スマホは実機ではなく390 × 844のブラウザ表示です。GIFとPC画像は入力欄の上までを掲載しています。
 
 <details>
-<summary>静止画の壁紙（デスクトップアプリ）</summary>
+<summary>夜空の壁紙を再現する</summary>
 
-最初の2枚は、静止画像を敷いた T3 Code (Nightly) の実際のウィンドウです。サイドバーには壁紙がぼかして透けています。撮影のためスレッド一覧は一部を隠していますが、それ以外は加工していません。
+隔離環境で pingdotgg/t3code の b04a1049af3a1d33ac37f7da6d01d90894575278 を Web ビルドし、このリポジトリの壁紙パッチを準備します。撮影は架空の会話とプロジェクトです。
 
-ライトテーマ:
+1. パッチのルートで下記のコマンドを実行し、同梱の wallpaper.jpg から無音動画を生成します。元絵は © 2026 T3 Tools Inc.、MIT。再配布時は THIRD_PARTY_NOTICES.md の著作権表示と許諾文を添付してください。
+2. 下記の JSON を同じ場所に demo.json として保存し、末尾のコマンドで隔離ビルドに適用します。引数には apps/web/dist を含むルートの絶対パスを指定します。mobileListHighContrast は任意の追加設定で既定値は false です。
+3. Settings → General → Display → Language で日本語を選び、Iris ダークにします。全案件・全環境で Labs の Boring sidebar (group by project) をオン、Two-line folder rows をオフにします。390 × 844 CSS px、端末倍率2で会話の同期後に左上から一覧を開きます。一覧幅は378 CSS pxでした。動画を再生したまま約3秒の場面を確認してください。一時停止すると静止画に切り替わります。
 
-![静止画像を敷いた T3 Code（ライトテーマ）](docs/screenshot-light.jpg)
+```sh
+ffmpeg -nostdin -n -i wallpaper.jpg -vf "scale=3344:1882,zoompan=z='1.06+0.055*cos(on*PI/48)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=96:s=1440x810:fps=24,format=yuv420p" -an -c:v libx264 -preset fast -crf 18 night.mp4
+ffmpeg -nostdin -n -loop 1 -framerate 24 -i wallpaper.jpg -vf "crop=198:430:788+12*sin(t*PI/2):0,scale=540:1170,colorbalance=rs=0.06:bs=0.16:bm=0.13,eq=contrast=1.05:saturation=1.55:brightness=-0.10,lutrgb=r=val*0.49:g=val*0.45:b=val*0.62,format=yuv420p" -frames:v 96 -an -c:v libx264 -crf 17 night-sky-mobile.mp4
+```
 
-ダークテーマ:
+```json
+{"image":"wallpaper.jpg","video":"night.mp4","mobileVideo":"night-sky-mobile.mp4","veil":66,"sidebar":true,"sidebarVeil":46,"sidebarBlur":18,"mobileList":true,"mobileListVeil":55,"mobileListBlur":4,"mobileListBackdrop":8,"mobileListHideBehind":true,"mobileListHighContrast":true,"patch":{"dirs":["apps/web/dist"]}}
+```
 
-![静止画像を敷いた T3 Code（ダークテーマ）](docs/screenshot-dark.jpg)
+```sh
+node patch.mjs "<absolute isolated build root>" apply --config demo.json
+node patch.mjs "<absolute isolated build root>" check --config demo.json
+```
 
 </details>
+
+**使い方は2つ。** デスクトップアプリでは、小さなスクリプトが起動中のアプリに壁紙を差し込み、アプリのファイルには触りません。自分で配信している Web ビルドでは、目印を付けたブロック（またはスクリプトファイル1つ）を追加し、元に戻すときはバイト単位で取り除きます。スマホでは、スレッド一覧の背後の会話を隠して壁紙を見せることができます。
 
 ## 🚀 デスクトップアプリ
 
@@ -107,6 +120,7 @@ node patch.mjs <アプリのルート> restore --config config.json
 | `mobileListVeil`、`mobileListBlur` | 一覧の画面色の濃さ（既定 55）とぼかし（px、既定 4）。 |
 | `mobileListBackdrop` | 開いた一覧の後ろを暗くする度合い（0〜100）。既定は 8。 |
 | `mobileListHideBehind` | `true` で、スマホの一覧が開いている間は会話を隠します。 |
+| `mobileListHighContrast` | 既定は `false`。ダークテーマで半透明のスマホ一覧を使うとき、`true` で未選択の文字、時刻、操作アイコンを明るくします。 |
 | `patch.attach` | `auto`（既定）、`script`、`page`。上の2つの方法に対応します。 |
 | `patch.dirs` | パッチを当てるフォルダ。アプリのルートからの相対で指定します。 |
 | `patch.script` | 既存の壁紙スクリプトの名前。既定は `m3-wallpaper.js`。 |

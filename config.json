@@ -11,5 +11,6 @@
   "mobileListVeil": 55,
   "mobileListBlur": 4,
   "mobileListBackdrop": 8,
-  "mobileListHideBehind": true
+  "mobileListHideBehind": true,
+  "mobileListHighContrast": false
 }
