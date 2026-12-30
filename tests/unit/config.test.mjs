@@ -15,6 +15,15 @@ function config(object) {
   return file;
 }
 
+test("mobile list contrast accepts only a boolean", () => {
+  for (const highContrast of [true, false]) {
+    const cfg = loadConfig(config({ mobileListHighContrast: highContrast }));
+    assert.equal(cfg.mobileList.highContrast, highContrast);
+    assert.deepEqual(cfg.warnings, []);
+  }
+  assert.throws(() => loadConfig(config({ mobileListHighContrast: "true" })), /mobileListHighContrast/);
+});
+
 test("defaults", () => {
   const cfg = loadConfig(config({}));
   assert.equal(cfg.image, null);
@@ -23,7 +32,7 @@ test("defaults", () => {
     [78, true, 55, 18, 9333],
   );
   assert.equal(cfg.video, null);
-  assert.deepEqual(cfg.mobileList, { enabled: true, veil: 55, blur: 4, backdrop: 8, hideBehind: true });
+  assert.deepEqual(cfg.mobileList, { enabled: true, veil: 55, blur: 4, backdrop: 8, highContrast: false, hideBehind: true });
   assert.deepEqual(cfg.patch, {
     attach: "auto",
     dirs: ["apps/web/public", "apps/web/dist", "apps/server/dist/client"],

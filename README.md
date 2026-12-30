@@ -17,37 +17,50 @@
 
 <p align="center"><strong>Put your own image or video behind T3 Code, with a frosted-glass sidebar.</strong></p>
 
-**Two ways to use it.** On the desktop app, a small script adds the wallpaper to the running app and leaves its files alone. On a web build that you serve yourself, a patch adds one marked block (or one script file) and takes it back out byte for byte. On phones, the thread list can show the wallpaper instead of the conversation behind it.
-
-## 🖼️ Video wallpaper and the thread list
-
-A wide window plays the landscape clip. At phone width, the wallpaper switches to the smaller portrait clip.
-
-![Light desktop theme with a video wallpaper behind a conversation about a spring garden](docs/screenshot-video-desktop.png)
-
-**Before and after opening the list.** Tap the top-left button to see the wallpaper through the list. The conversation disappears until you close the list.
-
 <p align="center">
-  <img src="docs/screenshot-phone-chat.png" width="42%" alt="Conversation before opening the list">
-  <img src="docs/screenshot-phone-list.png" width="42%" alt="Open thread list with the conversation hidden">
+  <img src="docs/list-en.png" width="460" alt="Single-line threads grouped by project over a night sky">
 </p>
 
-These captures show the T3 Code 0.0.40 web frontend in Chromium at 1320×820 and 390×844. Cloud access was disabled. Local test data supplied the session state, server settings, projects and conversations. The phone views use a narrow browser window. No physical phone was tested.
+Open the list to hide the conversation and keep the stars in view. Tap the top-left button to return to the thread.
+
+<p align="center">
+  <img src="docs/threads-en.gif" width="390" alt="Four seconds of moving wallpaper as the list closes and opens again">
+</p>
+
+On desktop, a landscape clip brings the moon and the open book into view.
+
+<p align="center">
+  <img src="docs/library-en.png" width="1320" alt="The moonlit library behind the desktop chat and sidebar">
+</p>
+
+Captured in an isolated Chromium session using the real web frontend with fictional conversations, projects and environment data. The phone view uses a 390 × 844 browser viewport. The GIF and desktop image end above the composer.
 
 <details>
-<summary>Still wallpaper in the desktop app</summary>
+<summary>Recreate the night sky wallpaper</summary>
 
-A real T3 Code (Nightly) window with a still image. The sidebar shows the wallpaper through a blur. For the screenshots, the thread list was trimmed; the app was not otherwise altered.
+Use an isolated Web build of pingdotgg/t3code at b04a1049af3a1d33ac37f7da6d01d90894575278 with the wallpaper patch in this repository. The screenshots use fictional projects and conversations.
 
-Light theme:
+1. Run the commands below from the patch root to generate silent clips separately from the bundled wallpaper.jpg. Artwork © 2026 T3 Tools Inc., MIT. Include the copyright and permission notice in THIRD_PARTY_NOTICES.md when redistributing.
+2. Save the JSON below as demo.json in the same folder and apply to the isolated build using the final commands. Replace the placeholder with the absolute path of the root containing apps/web/dist. The optional mobileListHighContrast setting defaults to false.
+3. Choose English in Settings → General → Display → Language and select Iris dark. In Labs for all projects and all environments, enable Boring sidebar (group by project) and disable Two-line folder rows. At 390 × 844 CSS pixels and 2× device scale, open the list from the top left after sync. The sheet measured 378 CSS pixels. Keep the video playing and check the scene around 3 seconds. Pausing fades back to the still image.
 
-![T3 Code with a still image, light theme](docs/screenshot-light.jpg)
+```sh
+ffmpeg -nostdin -n -i wallpaper.jpg -vf "scale=3344:1882,zoompan=z='1.06+0.055*cos(on*PI/48)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=96:s=1440x810:fps=24,format=yuv420p" -an -c:v libx264 -preset fast -crf 18 night.mp4
+ffmpeg -nostdin -n -loop 1 -framerate 24 -i wallpaper.jpg -vf "crop=198:430:788+12*sin(t*PI/2):0,scale=540:1170,colorbalance=rs=0.06:bs=0.16:bm=0.13,eq=contrast=1.05:saturation=1.55:brightness=-0.10,lutrgb=r=val*0.49:g=val*0.45:b=val*0.62,format=yuv420p" -frames:v 96 -an -c:v libx264 -crf 17 night-sky-mobile.mp4
+```
 
-Dark theme:
+```json
+{"image":"wallpaper.jpg","video":"night.mp4","mobileVideo":"night-sky-mobile.mp4","veil":66,"sidebar":true,"sidebarVeil":46,"sidebarBlur":18,"mobileList":true,"mobileListVeil":55,"mobileListBlur":4,"mobileListBackdrop":8,"mobileListHideBehind":true,"mobileListHighContrast":true,"patch":{"dirs":["apps/web/dist"]}}
+```
 
-![T3 Code with a still image, dark theme](docs/screenshot-dark.jpg)
+```sh
+node patch.mjs "<absolute isolated build root>" apply --config demo.json
+node patch.mjs "<absolute isolated build root>" check --config demo.json
+```
 
 </details>
+
+**Two ways to use it.** On the desktop app, a small script adds the wallpaper to the running app and leaves its files alone. On a web build that you serve yourself, a patch adds one marked block (or one script file) and takes it back out byte for byte. On phones, the thread list can show the wallpaper instead of the conversation behind it.
 
 ## 🚀 Desktop app
 
@@ -107,6 +120,7 @@ A folder that still carries another video wallpaper patch (for example `m3-wallp
 | `mobileListVeil`, `mobileListBlur` | Theme color opacity (default 55) and blur in px (default 4) of the phone thread list. |
 | `mobileListBackdrop` | Darkening behind the open thread list, 0–100. Default 8. |
 | `mobileListHideBehind` | `true` hides the conversation while the phone thread list is open. |
+| `mobileListHighContrast` | Defaults to `false`. Set to `true` to brighten unselected labels, times and controls on the translucent phone list in dark mode. |
 | `patch.attach` | `auto` (default), `script` or `page`. See the two ways above. |
 | `patch.dirs` | Folders to patch, relative to the app root. |
 | `patch.script` | Name of the existing wallpaper script. Default `m3-wallpaper.js`. |
